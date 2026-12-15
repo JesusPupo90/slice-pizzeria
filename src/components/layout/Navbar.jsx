@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Menu, X, ShoppingCart } from 'lucide-react'
+import { LayoutDashboard, Menu, X, ShoppingCart } from 'lucide-react'
 import { useCart, useCartDispatch } from '../../context/CartContext'
 import LanguageSwitcher from '../LanguageSwitcher'
 
@@ -36,6 +36,14 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-4">
+          <a
+            href="#/admin"
+            className="p-2 text-text-light/80 hover:text-brand-primary transition-colors"
+            title="Panel de staff"
+            aria-label="Panel de staff"
+          >
+            <LayoutDashboard size={20} />
+          </a>
           <LanguageSwitcher />
           <button
             onClick={() => dispatch({ type: 'OPEN_CART' })}
@@ -71,6 +79,13 @@ export default function Navbar() {
               {t(`navbar.${link.key}`)}
             </a>
           ))}
+          <a
+            href="#/admin"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-2 font-body text-sm uppercase tracking-wider text-text-muted hover:text-brand-primary transition-colors duration-200"
+          >
+            <LayoutDashboard size={16} /> Panel de staff
+          </a>
           <div className="flex items-center gap-4 pt-2">
             <LanguageSwitcher />
             <button
