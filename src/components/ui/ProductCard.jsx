@@ -1,57 +1,60 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCartDispatch } from '../../context/CartContext'
-import { formatPrice } from '../../utils/currencyFormatter'
-
-const SIZES = ['personal', 'mediana', 'familiar']
+import { formatCop } from '../../utils/money'
 
 export default function ProductCard({ product }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const dispatch = useCartDispatch()
-  const lang = i18n.language
-  const hasSizes = !!product.prices
-  const [selectedSize, setSelectedSize] = useState(hasSizes ? 'personal' : null)
+  const sizes = product.sizes || []
+  const hasSizes = sizes.length > 0
+  const [selectedSizeId, setSelectedSizeId] = useState(hasSizes ? sizes[0].id : null)
 
-  const currentPrice = hasSizes
-    ? product.prices[selectedSize]
-    : product.price
+  const selectedSize = hasSizes
+    ? sizes.find((size) => size.id === selectedSizeId) || sizes[0]
+    : null
+  const currentPrice = selectedSize ? selectedSize.price : product.price
 
   const handleAdd = () => {
-    if (hasSizes && !selectedSize) return
     dispatch({ type: 'ADD_ITEM', payload: { product, size: selectedSize } })
   }
 
   return (
     <div className="bg-white/5 rounded-2xl overflow-hidden transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
       <div className="overflow-hidden h-48">
-        <img
-          src={product.image}
-          alt={product.name[lang]}
-          className="w-full h-full object-cover object-center"
-        />
+        {product.image_url ? (
+          <img
+            src={product.image_url}
+            alt={product.name}
+            className="w-full h-full object-cover object-center"
+          />
+        ) : (
+          <div className="w-full h-full bg-brand-primary/15 flex items-center justify-center font-heading text-5xl text-brand-primary">
+            {product.name?.slice(0, 1)}
+          </div>
+        )}
       </div>
 
       <div className="p-5 flex flex-col gap-3">
-        <h3 className="font-heading text-2xl text-text-light">
-          {product.name[lang]}
-        </h3>
-        <p className="font-body text-sm text-text-muted leading-relaxed">
-          {product.description[lang]}
-        </p>
+        <h3 className="font-heading text-2xl text-text-light">{product.name}</h3>
+        {product.description && (
+          <p className="font-body text-sm text-text-muted leading-relaxed">{product.description}</p>
+        )}
 
         {hasSizes && (
           <div className="flex gap-2">
-            {SIZES.map((size) => (
+            {sizes.map((size) => (
               <button
-                key={size}
-                onClick={() => setSelectedSize(size)}
+                key={size.id}
+                type="button"
+                onClick={() => setSelectedSizeId(size.id)}
                 className={`flex-1 text-xs font-body font-semibold uppercase tracking-wider py-2 rounded-lg border transition-all duration-200 ${
-                  selectedSize === size
+                  selectedSize?.id === size.id
                     ? 'bg-brand-primary border-brand-primary text-text-light'
                     : 'border-white/20 text-text-light/70 hover:border-brand-primary/50'
                 }`}
               >
-                {t(`menu.sizes.${size}`)}
+                {size.label}
               </button>
             ))}
           </div>
@@ -59,17 +62,15 @@ export default function ProductCard({ product }) {
 
         <div className="flex items-center justify-between pt-2">
           <span className="font-heading text-xl text-brand-primary">
-            {formatPrice(currentPrice, lang)}
+            {formatCop(currentPrice)}
           </span>
 
           <button
+            type="button"
             onClick={handleAdd}
-            disabled={hasSizes && !selectedSize}
-            className="font-body text-sm font-semibold bg-brand-primary hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-text-light px-4 py-2 rounded-lg transition-all duration-300 hover:shadow-xl"
+            className="font-body text-sm font-semibold bg-brand-primary hover:bg-brand-hover text-text-light px-4 py-2 rounded-lg transition-all duration-300 hover:shadow-xl"
           >
-            {hasSizes && !selectedSize
-              ? t('menu.selectSize')
-              : t('menu.addToCart')}
+            {t('menu.addToCart')}
           </button>
         </div>
       </div>

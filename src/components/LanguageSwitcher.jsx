@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next'
 
 export default function LanguageSwitcher() {
   const { i18n, t } = useTranslation()
-  const current = i18n.language
+  const current = i18n.language?.split('-')[0] || 'es'
 
   const toggle = () => {
     const next = current === 'es' ? 'en' : 'es'
+    window.localStorage.setItem('slice_lang', next)
     i18n.changeLanguage(next)
   }
 

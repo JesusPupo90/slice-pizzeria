@@ -4,27 +4,22 @@ import { X, ShoppingCart, Pizza, ChevronUp } from 'lucide-react'
 import { useCart, useCartDispatch } from '../../context/CartContext'
 
 export default function Toast() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { lastAdded, totalItems } = useCart()
   const dispatch = useCartDispatch()
 
   /** Tracks whether the toast detail section is expanded. */
   const [isExpanded, setIsExpanded] = useState(false)
 
-  const lang = i18n.language?.split('-')[0] || 'es'
   const show = !!lastAdded
 
   /** Auto-dismisses the toast after a timeout — longer when expanded. */
   useEffect(() => {
-    if (!lastAdded) {
-      setIsExpanded(false)
-      return
-    }
-
-    const duration = isExpanded ? 5000 : 3000
+    if (!lastAdded) return
     const timer = setTimeout(() => {
       dispatch({ type: 'CLEAR_LAST_ADDED' })
-    }, duration)
+      setIsExpanded(false)
+    }, isExpanded ? 5000 : 3000)
 
     return () => clearTimeout(timer)
   }, [lastAdded, isExpanded, dispatch])
@@ -52,9 +47,9 @@ export default function Toast() {
       onClick={toggleExpand}
       className={`fixed bottom-4 left-0 right-0 z-50 p-4 sm:p-5 bg-surface-charcoal border-2 border-brand-primary shadow-2xl transition-all duration-300 ease-out cursor-pointer w-96 max-w-md mx-auto rounded-2xl ${
         show
-          ? 'opacity-100 pointer-events-auto ' + 
-            (isExpanded 
-              ? '-translate-y-8 sm:-translate-y-12 pb-8 shadow-brand-primary/20' 
+          ? 'opacity-100 pointer-events-auto ' +
+            (isExpanded
+              ? '-translate-y-8 sm:-translate-y-12 pb-8 shadow-brand-primary/20'
               : 'translate-y-0')
           : 'opacity-0 pointer-events-none translate-y-6'
       }`}
@@ -66,10 +61,11 @@ export default function Toast() {
           </div>
           <div className="min-w-0">
             <p className="font-body text-sm font-semibold text-text-light truncate">
-              {lastAdded?.product?.name?.[lang]}
+              {lastAdded?.product?.name}
             </p>
             <p className="font-body text-xs text-text-muted">
-              {totalItems} {t('cart.title')} {lastAdded?.size ? `· ${t(`menu.sizes.${lastAdded.size}`)}` : ''}
+              {totalItems} {t('cart.items')}
+              {lastAdded?.size ? ` · ${lastAdded.size.label}` : ''}
             </p>
           </div>
         </div>

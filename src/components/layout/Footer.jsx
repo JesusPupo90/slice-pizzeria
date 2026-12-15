@@ -83,6 +83,14 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="#/track"
+                  className="text-text-muted hover:text-brand-primary transition-colors duration-200 text-sm"
+                >
+                  {t('footer.trackOrder')}
+                </a>
+              </li>
             </ul>
           </div>
 

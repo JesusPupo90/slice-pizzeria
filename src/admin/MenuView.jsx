@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
+import { Pencil, Plus, RefreshCw, RotateCcw, Store, Trash2 } from 'lucide-react'
 import { api } from './api'
 import { CATEGORY_LABELS, CATEGORY_OPTIONS } from './constants'
 import { formatMoney } from './utils'
@@ -17,58 +17,111 @@ import {
 } from './ui'
 
 const EMPTY_FORM = {
-  name: '',
-  description: '',
+  name_es: '',
+  name_en: '',
+  description_es: '',
+  description_en: '',
   price: '',
-  size: '',
-  category: 'CLASSIC',
+  category: 'PIZZAS',
   image_url: '',
   is_available: true,
+  sizes: [],
+}
+
+function itemToForm(item) {
+  return {
+    name_es: item.name_es || '',
+    name_en: item.name_en || '',
+    description_es: item.description_es || '',
+    description_en: item.description_en || '',
+    price: String(item.price),
+    category: item.category,
+    image_url: item.image_url || '',
+    is_available: item.is_available,
+    sizes: (item.sizes || []).map((size) => ({
+      id: size.id,
+      label_es: size.label_es || '',
+      label_en: size.label_en || '',
+      price: String(size.price),
+      is_available: size.is_available,
+    })),
+  }
+}
+
+function itemDisplayName(item) {
+  return item.name_es || item.name_en || 'Item'
 }
 
 function ItemFormModal({ item, onClose, onSaved }) {
-  const [form, setForm] = useState(() =>
-    item
-      ? {
-          name: item.name,
-          description: item.description || '',
-          price: String(item.price),
-          size: item.size || '',
-          category: item.category,
-          image_url: item.image_url || '',
-          is_available: item.is_available,
-        }
-      : EMPTY_FORM,
-  )
+  const [form, setForm] = useState(() => (item ? itemToForm(item) : EMPTY_FORM))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const update = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }))
 
+  const updateSize = (index, field, value) =>
+    setForm((prev) => ({
+      ...prev,
+      sizes: prev.sizes.map((size, i) => (i === index ? { ...size, [field]: value } : size)),
+    }))
+
+  const addSize = () =>
+    setForm((prev) => ({
+      ...prev,
+      sizes: [...prev.sizes, { label_es: '', label_en: '', price: '', is_available: true }],
+    }))
+
+  const removeSize = (index) =>
+    setForm((prev) => ({
+      ...prev,
+      sizes: prev.sizes.filter((_, i) => i !== index),
+    }))
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-    const name = form.name.trim()
-    const price = form.price.trim()
-    if (!name) {
-      setError('Ingresa un nombre para el item')
+    const nameEs = form.name_es.trim()
+    const nameEn = form.name_en.trim()
+    if (!nameEs && !nameEn) {
+      setError('Ingresa al menos el nombre en español o en inglés')
       return
     }
-    const priceNumber = Number(price)
+    const priceNumber = Number(form.price)
     if (!Number.isFinite(priceNumber) || priceNumber <= 0) {
-      setError('Ingresa un precio válido mayor a 0')
+      setError('Ingresa un precio base válido mayor a 0')
       return
     }
 
-    const payload = {
-      name,
-      price,
-      category: form.category,
-      is_available: form.is_available,
+    for (const size of form.sizes) {
+      if (!size.label_es.trim() && !size.label_en.trim()) {
+        setError('Cada tamaño debe tener etiqueta en español o inglés')
+        return
+      }
+      const sizePrice = Number(size.price)
+      if (!Number.isFinite(sizePrice) || sizePrice <= 0) {
+        setError('Cada tamaño debe tener un precio válido mayor a 0')
+        return
+      }
     }
-    if (form.description.trim()) payload.description = form.description.trim()
-    if (form.size.trim()) payload.size = form.size.trim()
-    if (form.image_url.trim()) payload.image_url = form.image_url.trim()
+
+    const payload = {
+      name_es: nameEs || null,
+      name_en: nameEn || null,
+      description_es: form.description_es.trim() || null,
+      description_en: form.description_en.trim() || null,
+      price: form.price.trim(),
+      category: form.category,
+      image_url: form.image_url.trim() || null,
+      is_available: form.is_available,
+      sizes: form.sizes.map((size, index) => ({
+        ...(size.id ? { id: size.id } : {}),
+        label_es: size.label_es.trim() || null,
+        label_en: size.label_en.trim() || null,
+        price: String(size.price).trim(),
+        sort_order: index,
+        is_available: size.is_available !== false,
+      })),
+    }
 
     setSaving(true)
     try {
@@ -89,6 +142,7 @@ function ItemFormModal({ item, onClose, onSaved }) {
     <Modal
       title={item ? 'Editar item' : 'Nuevo item'}
       onClose={onClose}
+      maxWidth="max-w-3xl"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={saving}>
@@ -101,21 +155,37 @@ function ItemFormModal({ item, onClose, onSaved }) {
       }
     >
       <form id="item-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <Input
-          label="Nombre"
-          value={form.name}
-          onChange={update('name')}
-          placeholder="Pizza Margherita"
-        />
-        <Textarea
-          label="Descripción"
-          value={form.description}
-          onChange={update('description')}
-          placeholder="Salsa de la casa, mozzarella…"
-        />
         <div className="grid sm:grid-cols-2 gap-4">
           <Input
-            label="Precio (COP)"
+            label="Nombre (ES)"
+            value={form.name_es}
+            onChange={update('name_es')}
+            placeholder="Pizza Margherita"
+          />
+          <Input
+            label="Nombre (EN)"
+            value={form.name_en}
+            onChange={update('name_en')}
+            placeholder="Margherita Pizza"
+          />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Textarea
+            label="Descripción (ES)"
+            value={form.description_es}
+            onChange={update('description_es')}
+            placeholder="Salsa de la casa, mozzarella…"
+          />
+          <Textarea
+            label="Descripción (EN)"
+            value={form.description_en}
+            onChange={update('description_en')}
+            placeholder="House sauce, mozzarella…"
+          />
+        </div>
+        <div className="grid sm:grid-cols-3 gap-4">
+          <Input
+            label="Precio base (COP)"
             type="number"
             min="1"
             step="0.01"
@@ -130,14 +200,6 @@ function ItemFormModal({ item, onClose, onSaved }) {
               </option>
             ))}
           </Select>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Input
-            label="Tamaño (opcional)"
-            value={form.size}
-            onChange={update('size')}
-            placeholder="Personal, mediana…"
-          />
           <Input
             label="URL de imagen (opcional)"
             value={form.image_url}
@@ -145,6 +207,7 @@ function ItemFormModal({ item, onClose, onSaved }) {
             placeholder="https://…"
           />
         </div>
+
         <label className="flex items-center gap-2 font-body text-sm text-text-light cursor-pointer">
           <input
             type="checkbox"
@@ -156,6 +219,66 @@ function ItemFormModal({ item, onClose, onSaved }) {
           />
           Disponible para pedidos
         </label>
+
+        <div className="space-y-2 border-t border-white/10 pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="font-body text-xs uppercase tracking-wider text-text-muted">
+                Tamaños / variantes (opcional)
+              </p>
+              <p className="font-body text-xs text-text-muted mt-0.5">
+                Si agregas tamaños, el precio del pedido será el del tamaño elegido.
+              </p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={addSize}>
+              <Plus size={13} /> Agregar tamaño
+            </Button>
+          </div>
+
+          {form.sizes.length === 0 ? (
+            <p className="font-body text-xs text-text-muted">
+              Sin tamaños: se usa el precio base del item.
+            </p>
+          ) : (
+            form.sizes.map((size, index) => (
+              <div
+                key={size.id || `new-${index}`}
+                className="grid sm:grid-cols-[1fr_1fr_120px_auto] gap-2 items-end border border-white/10 rounded-lg p-3"
+              >
+                <Input
+                  label="Etiqueta (ES)"
+                  value={size.label_es}
+                  onChange={(event) => updateSize(index, 'label_es', event.target.value)}
+                  placeholder="Mediana"
+                />
+                <Input
+                  label="Etiqueta (EN)"
+                  value={size.label_en}
+                  onChange={(event) => updateSize(index, 'label_en', event.target.value)}
+                  placeholder="Medium"
+                />
+                <Input
+                  label="Precio"
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={size.price}
+                  onChange={(event) => updateSize(index, 'price', event.target.value)}
+                  placeholder="30000"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeSize(index)}
+                  className="p-2 mb-0.5 rounded-md border border-red-500/30 text-red-300 hover:bg-red-500/10"
+                  aria-label="Quitar tamaño"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+
         <ErrorBanner message={error} />
       </form>
     </Modal>
@@ -166,9 +289,11 @@ export default function MenuView() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
+  const [seeding, setSeeding] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -192,6 +317,21 @@ export default function MenuView() {
 
   const refresh = () => setReloadKey((key) => key + 1)
 
+  const handleSeed = async () => {
+    setSeeding(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await api.seedDemoItems()
+      setNotice(`Menú demo: ${result.created} creados, ${result.skipped} omitidos`)
+      refresh()
+    } catch (err) {
+      setError(err.message || 'No se pudo cargar el menú demo')
+    } finally {
+      setSeeding(false)
+    }
+  }
+
   const handleToggleAvailable = async (item) => {
     setError('')
     try {
@@ -203,7 +343,7 @@ export default function MenuView() {
   }
 
   const handleToggleActive = async (item) => {
-    if (item.is_active && !window.confirm(`¿Desactivar "${item.name}"?`)) return
+    if (item.is_active && !window.confirm(`¿Desactivar "${itemDisplayName(item)}"?`)) return
     setError('')
     try {
       if (item.is_active) {
@@ -233,10 +373,13 @@ export default function MenuView() {
         <div>
           <h1 className="font-heading text-4xl tracking-wide">Menú</h1>
           <p className="font-body text-sm text-text-muted mt-1">
-            Items disponibles para agregar a los pedidos
+            Items disponibles para agregar a los pedidos · el menú público se alimenta de aquí
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={handleSeed} disabled={seeding}>
+            <Store size={14} /> {seeding ? 'Cargando…' : 'Cargar menú de ejemplo'}
+          </Button>
           <Button variant="secondary" size="sm" onClick={refresh}>
             <RefreshCw size={14} /> Actualizar
           </Button>
@@ -247,17 +390,27 @@ export default function MenuView() {
       </div>
 
       <ErrorBanner message={error} />
+      {notice && (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-body text-sm text-emerald-300">
+          {notice}
+        </div>
+      )}
 
       {loading ? (
         <Spinner label="Cargando menú…" />
       ) : items.length === 0 ? (
         <EmptyState
           title="Tu menú está vacío"
-          description="Crea el primer item para poder agregarlo a los pedidos."
+          description="Crea el primer item o carga el menú de ejemplo para empezar."
         >
-          <Button onClick={openCreate}>
-            <Plus size={16} /> Nuevo item
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button onClick={openCreate}>
+              <Plus size={16} /> Nuevo item
+            </Button>
+            <Button variant="secondary" onClick={handleSeed} disabled={seeding}>
+              <Store size={15} /> {seeding ? 'Cargando…' : 'Cargar menú de ejemplo'}
+            </Button>
+          </div>
         </EmptyState>
       ) : (
         <Card className="overflow-hidden">
@@ -268,6 +421,7 @@ export default function MenuView() {
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3">Categoría</th>
                   <th className="px-4 py-3 text-right">Precio</th>
+                  <th className="px-4 py-3">Tamaños</th>
                   <th className="px-4 py-3">Disponible</th>
                   <th className="px-4 py-3">Estado</th>
                   <th className="px-4 py-3 text-right">Acciones</th>
@@ -277,13 +431,15 @@ export default function MenuView() {
                 {items.map((item) => (
                   <tr key={item.id} className={item.is_active ? '' : 'opacity-60'}>
                     <td className="px-4 py-3">
-                      <p className="text-text-light font-semibold">{item.name}</p>
-                      {item.description && (
+                      <p className="text-text-light font-semibold">{itemDisplayName(item)}</p>
+                      {item.name_es && item.name_en && (
+                        <p className="text-xs text-text-muted">EN: {item.name_en}</p>
+                      )}
+                      {item.description_es && (
                         <p className="text-xs text-text-muted line-clamp-1 max-w-md">
-                          {item.description}
+                          {item.description_es}
                         </p>
                       )}
-                      {item.size && <p className="text-xs text-text-muted">Tamaño: {item.size}</p>}
                     </td>
                     <td className="px-4 py-3">
                       <Badge className="bg-white/5 text-text-muted border-white/10">
@@ -292,6 +448,19 @@ export default function MenuView() {
                     </td>
                     <td className="px-4 py-3 text-right text-text-light whitespace-nowrap">
                       {formatMoney(item.price)}
+                    </td>
+                    <td className="px-4 py-3">
+                      {item.sizes?.length ? (
+                        <div className="flex flex-col gap-0.5 text-xs text-text-muted">
+                          {item.sizes.map((size) => (
+                            <span key={size.id}>
+                              {size.label_es || size.label_en} · {formatMoney(size.price)}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-text-muted">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <button

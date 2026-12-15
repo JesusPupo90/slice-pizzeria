@@ -1,19 +1,16 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { products } from '../../data/products'
 import ProductCard from '../ui/ProductCard'
 
-const CATEGORIES = ['pizzas', 'sides', 'drinks', 'desserts']
+const CATEGORIES = ['PIZZAS', 'SIDES', 'DRINKS', 'DESSERTS']
 
-export default function MenuSection() {
+export default function MenuSection({ items = [], loading = false, error = '', onRetry }) {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState('pizzas')
-
-  const safeProducts = Array.isArray(products) ? products : []
+  const [activeTab, setActiveTab] = useState('PIZZAS')
 
   const filteredProducts = useMemo(() => {
-    return safeProducts.filter((p) => p && p.category === activeTab)
-  }, [safeProducts, activeTab])
+    return items.filter((item) => item.category === activeTab)
+  }, [items, activeTab])
 
   return (
     <section id="menu" className="bg-surface-charcoal py-20">
@@ -34,15 +31,30 @@ export default function MenuSection() {
                   : 'bg-white/5 text-text-light/70 hover:bg-white/10'
               }`}
             >
-              {t(`menu.categories.${cat}`, cat)}
+              {t(`menu.categories.${cat.toLowerCase()}`, cat)}
             </button>
           ))}
         </div>
 
-        {filteredProducts.length > 0 ? (
+        {loading ? (
+          <div className="text-center py-12 text-text-light/50 font-body">
+            {t('menu.loading', 'Cargando menú…')}
+          </div>
+        ) : error ? (
+          <div className="text-center py-12 space-y-3">
+            <p className="font-body text-red-400">{error}</p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="font-body text-sm font-semibold bg-brand-primary hover:bg-brand-hover text-text-light px-5 py-2 rounded-lg transition-colors"
+            >
+              {t('menu.retry', 'Reintentar')}
+            </button>
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProducts.map((product) => (
-              <ProductCard key={product.id ?? Math.random()} product={product} />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (

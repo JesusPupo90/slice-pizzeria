@@ -26,7 +26,10 @@
       "familiar": "Family"
     },
     "addToCart": "Add to Cart",
-    "selectSize": "Select a size"
+    "selectSize": "Select a size",
+    "loading": "Loading menu…",
+    "retry": "Retry",
+    "emptyCategory": "No products available in this category."
   },
   "cart": {
     "title": "Your Cart",
@@ -53,7 +56,7 @@
     "paymentMethod": "Payment Method",
     "cash": "Cash",
     "card": "Card on Delivery",
-    "transfer": "Bank Transfer / Zelle",
+    "transfer": "Transfer / Nequi",
     "cashAmount": "How much will you pay? (For change)",
     "cashAmountPlaceholder": "E.g. 50",
     "notes": "Additional notes (optional)",
@@ -63,7 +66,18 @@
     "orderPlaced": "Thank you for your order!",
     "orderNumber": "Order",
     "estimatedTime": "Estimated delivery time: 30-40 minutes",
-    "close": "Close"
+    "close": "Close",
+    "serviceArea": "Service type",
+    "dineIn": "Dine in",
+    "pickup": "Pickup",
+    "delivery": "Delivery",
+    "trackingCode": "Tracking code",
+    "viewTracking": "Track order",
+    "errName": "Enter a valid name (at least 3 characters)",
+    "errPhone": "Enter a valid phone number",
+    "errAddress": "Enter a full address",
+    "errSubmit": "Could not place the order. Please try again.",
+    "emptyCart": "Your cart is empty"
   },
   "footer": {
     "navigation": "Navigation",
@@ -77,7 +91,8 @@
     "copyright": "© 2026 Slice Pizzeria. All rights reserved.",
     "developedBy": "Developed by",
     "developerName": "Jesus Pupo",
-    "studioName": "WannaDev Studios"
+    "studioName": "WannaDev Studios",
+    "trackOrder": "Track my order"
   },
   "experience": {
     "title": "The Slice Experience",
@@ -121,5 +136,70 @@
   "language": {
     "es": "ES",
     "en": "EN"
+  },
+  "tracker": {
+    "title": "Track my order",
+    "subtitle": "Enter your tracking code to see your order status.",
+    "codeLabel": "Tracking code",
+    "codePlaceholder": "E.g. ABC123XYZ789",
+    "search": "Check",
+    "loading": "Loading tracking…",
+    "notFound": "We couldn't find an order with that code.",
+    "error": "Could not load tracking.",
+    "retry": "Retry",
+    "backToMenu": "Back to menu",
+    "orderStatus": "Order status",
+    "kitchenStatus": "Kitchen",
+    "serviceArea": "Service type",
+    "preferredPayment": "Preferred payment method",
+    "items": "Items",
+    "noItems": "No items.",
+    "size": "Size",
+    "payments": "Payments",
+    "noPayments": "No payments registered.",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance",
+    "activity": "Activity",
+    "noActivity": "No activity yet.",
+    "autoRefresh": "Updates automatically",
+    "orderStatuses": {
+      "PENDING_CONFIRMATION": "Pending confirmation",
+      "OPEN": "Open",
+      "PAID": "Paid",
+      "CLOSED": "Closed",
+      "DELIVERED": "Delivered",
+      "ERROR": "Error",
+      "CANCELLED": "Cancelled"
+    },
+    "kitchenStatuses": {
+      "QUEUED": "Queued",
+      "PREPARING": "Preparing",
+      "READY": "Ready"
+    },
+    "serviceAreas": {
+      "DINE_IN": "Dine in",
+      "PICKUP": "Pickup",
+      "DELIVERY": "Delivery"
+    },
+    "paymentMethods": {
+      "CASH": "Cash",
+      "TRANSFER": "Transfer",
+      "CC": "Card"
+    },
+    "paymentStatuses": {
+      "PENDING": "Pending",
+      "AUTHORIZED": "Authorized",
+      "CAPTURED": "Captured",
+      "VOIDED": "Voided",
+      "REFUNDED": "Refunded"
+    },
+    "events": {
+      "ORDER_CREATED": "Order created",
+      "ORDER_STATUS_CHANGED": "Order status changed",
+      "KITCHEN_STATUS_CHANGED": "Kitchen status changed",
+      "PAYMENT_STATUS_CHANGED": "Payment status changed"
+    },
+    "emptyCode": "Enter a tracking code"
   }
 }

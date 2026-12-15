@@ -2,13 +2,12 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight } from 'lucide-react'
 import { useCart, useCartDispatch } from '../../context/CartContext'
-import { formatPrice } from '../../utils/currencyFormatter'
+import { formatCop } from '../../utils/money'
 
 export default function CartDrawer() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { isOpen, items, subtotal, totalItems } = useCart()
   const dispatch = useCartDispatch()
-  const lang = i18n.language?.split('-')[0] || 'es'
 
   /** Closes the cart drawer when the Escape key is pressed. */
   useEffect(() => {
@@ -21,14 +20,8 @@ export default function CartDrawer() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [dispatch])
 
-  /** Closes the drawer and opens the checkout modal. */
-  const handleStartCheckout = () => {
-    dispatch({ type: 'CLOSE_CART' })
-    dispatch({ type: 'OPEN_CHECKOUT' })
-  }
-
   if (!isOpen) return null
-  
+
   return (
     <>
       <div
@@ -39,9 +32,7 @@ export default function CartDrawer() {
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
           <h2 className="font-heading text-2xl text-text-light">
             {t('cart.title')}
-            <span className="font-body text-sm text-text-muted ml-2">
-              ({totalItems})
-            </span>
+            <span className="font-body text-sm text-text-muted ml-2">({totalItems})</span>
           </h2>
           <button
             onClick={() => dispatch({ type: 'CLOSE_CART' })}
@@ -68,33 +59,42 @@ export default function CartDrawer() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {items.map((item, index) => (
                 <div
-                  key={`${item.product.id}-${item.size ?? ''}-${index}`}
+                  key={`${item.product.id}-${item.size?.id ?? ''}-${index}`}
                   className="flex items-center gap-4 p-4 rounded-xl bg-white/5"
                 >
                   <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                    <img
-                      src={item.product.image}
-                      alt={item.product.name[lang]}
-                      className="w-full h-full object-cover"
-                    />
+                    {item.product.image_url ? (
+                      <img
+                        src={item.product.image_url}
+                        alt={item.product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-brand-primary/15 flex items-center justify-center font-heading text-xl text-brand-primary">
+                        {item.product.name?.slice(0, 1)}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <h3 className="font-body text-sm font-semibold text-text-light truncate">
-                      {item.product.name[lang]}
+                      {item.product.name}
                     </h3>
                     <p className="font-body text-xs text-text-muted mt-0.5">
-                      {item.size ? t(`menu.sizes.${item.size}`) : ''}
+                      {item.size?.label || ''}
                     </p>
                     <p className="font-body text-sm text-brand-primary font-semibold mt-1">
-                      {formatPrice(item.product.prices?.[item.size] ?? item.product.price, lang)}
+                      {formatCop(item.size ? item.size.price : item.product.price)}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() =>
-                        dispatch({ type: 'UPDATE_QUANTITY', payload: { index, quantity: item.quantity - 1 } })
+                        dispatch({
+                          type: 'UPDATE_QUANTITY',
+                          payload: { index, quantity: item.quantity - 1 },
+                        })
                       }
                       className="p-1.5 text-text-muted hover:text-text-light transition-colors rounded-lg hover:bg-white/10"
                       aria-label={`${t('cart.quantity')} -`}
@@ -106,7 +106,10 @@ export default function CartDrawer() {
                     </span>
                     <button
                       onClick={() =>
-                        dispatch({ type: 'UPDATE_QUANTITY', payload: { index, quantity: item.quantity + 1 } })
+                        dispatch({
+                          type: 'UPDATE_QUANTITY',
+                          payload: { index, quantity: item.quantity + 1 },
+                        })
                       }
                       className="p-1.5 text-text-muted hover:text-text-light transition-colors rounded-lg hover:bg-white/10"
                       aria-label={`${t('cart.quantity')} +`}
@@ -130,11 +133,11 @@ export default function CartDrawer() {
               <div className="space-y-1">
                 <div className="flex justify-between font-body text-sm text-text-muted">
                   <span>{t('cart.subtotal')}</span>
-                  <span>{formatPrice(subtotal, lang)}</span>
+                  <span>{formatCop(subtotal)}</span>
                 </div>
                 <div className="flex justify-between font-heading text-xl text-text-light">
                   <span>{t('cart.total')}</span>
-                  <span className="text-brand-primary">{formatPrice(subtotal, lang)}</span>
+                  <span className="text-brand-primary">{formatCop(subtotal)}</span>
                 </div>
               </div>
 

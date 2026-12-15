@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+import { config } from '../config'
+
 const TOKEN_KEY = 'slice_admin_token'
 
 export class ApiError extends Error {
@@ -53,7 +54,7 @@ async function request(path, { method = 'GET', body, auth = true, params } = {})
 
   let response
   try {
-    response = await fetch(`${API_URL}${path}${buildQuery(params)}`, {
+    response = await fetch(`${config.apiUrl}${path}${buildQuery(params)}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -95,6 +96,7 @@ export const api = {
   createItem: (payload) => request('/items', { method: 'POST', body: payload }),
   updateItem: (id, payload) => request(`/items/${id}`, { method: 'PATCH', body: payload }),
   deleteItem: (id) => request(`/items/${id}`, { method: 'DELETE' }),
+  seedDemoItems: () => request('/items/seed-demo', { method: 'POST' }),
 
   listOrders: (params) => request('/orders', { params }),
   getOrder: (id) => request(`/orders/${id}`),

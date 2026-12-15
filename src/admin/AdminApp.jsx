@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, ClipboardList, History, LogOut, UtensilsCrossed } from 'lucide-react'
+import { BarChart3, ClipboardList, History, LogOut, Settings, UtensilsCrossed } from 'lucide-react'
 import { api, clearToken, getToken } from './api'
 import AdminLogin from './AdminLogin'
 import OrdersBoard from './OrdersBoard'
 import HistoryView from './HistoryView'
 import ReportsView from './ReportsView'
 import MenuView from './MenuView'
+import SettingsView from './SettingsView'
 import { Spinner } from './ui'
 
 const TABS = [
@@ -13,6 +14,7 @@ const TABS = [
   { id: 'history', label: 'Historial', icon: History },
   { id: 'reports', label: 'Reportes', icon: BarChart3 },
   { id: 'menu', label: 'Menú', icon: UtensilsCrossed },
+  { id: 'settings', label: 'Ajustes', icon: Settings },
 ]
 
 export default function AdminApp() {
@@ -88,7 +90,9 @@ export default function AdminApp() {
                 </p>
               </div>
               <a
-                href="#"
+                href={`#/r/${account.slug}`}
+                target="_blank"
+                rel="noreferrer"
                 className="hidden md:inline font-body text-xs text-text-muted hover:text-brand-primary transition-colors"
               >
                 Menú público
@@ -134,6 +138,7 @@ export default function AdminApp() {
         {tab === 'history' && <HistoryView />}
         {tab === 'reports' && <ReportsView />}
         {tab === 'menu' && <MenuView />}
+        {tab === 'settings' && <SettingsView account={account} onAccountUpdated={setAccount} />}
       </main>
     </div>
   )

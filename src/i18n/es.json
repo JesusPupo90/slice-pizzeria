@@ -26,7 +26,10 @@
       "familiar": "Familiar"
     },
     "addToCart": "Agregar al Carrito",
-    "selectSize": "Selecciona un tamaño"
+    "selectSize": "Selecciona un tamaño",
+    "loading": "Cargando menú…",
+    "retry": "Reintentar",
+    "emptyCategory": "No hay productos disponibles en esta categoría."
   },
   "cart": {
     "title": "Tu Carrito",
@@ -63,7 +66,18 @@
     "orderPlaced": "¡Gracias por tu pedido!",
     "orderNumber": "Pedido",
     "estimatedTime": "Tiempo estimado de entrega: 30-40 minutos",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "serviceArea": "Tipo de entrega",
+    "dineIn": "En mesa",
+    "pickup": "Para llevar",
+    "delivery": "Domicilio",
+    "trackingCode": "Código de seguimiento",
+    "viewTracking": "Ver seguimiento",
+    "errName": "Ingresa un nombre válido (mínimo 3 caracteres)",
+    "errPhone": "Ingresa un número de teléfono válido",
+    "errAddress": "Ingresa una dirección completa",
+    "errSubmit": "No se pudo enviar el pedido. Intenta de nuevo.",
+    "emptyCart": "Tu carrito está vacío"
   },
   "footer": {
     "navigation": "Navegación",
@@ -77,7 +91,8 @@
     "copyright": "© 2026 Slice Pizzeria. Todos los derechos reservados.",
     "developedBy": "Desarrollado por",
     "developerName": "Jesus Pupo",
-    "studioName": "WannaDev Studios"
+    "studioName": "WannaDev Studios",
+    "trackOrder": "Seguir mi pedido"
   },
   "experience": {
     "title": "La Experiencia Slice",
@@ -121,5 +136,70 @@
   "language": {
     "es": "ES",
     "en": "EN"
+  },
+  "tracker": {
+    "title": "Seguir mi pedido",
+    "subtitle": "Ingresa tu código de seguimiento para ver el estado de tu pedido.",
+    "codeLabel": "Código de seguimiento",
+    "codePlaceholder": "Ej: ABC123XYZ789",
+    "search": "Consultar",
+    "loading": "Cargando seguimiento…",
+    "notFound": "No encontramos un pedido con ese código.",
+    "error": "No se pudo cargar el seguimiento.",
+    "retry": "Reintentar",
+    "backToMenu": "Volver al menú",
+    "orderStatus": "Estado del pedido",
+    "kitchenStatus": "Cocina",
+    "serviceArea": "Tipo de entrega",
+    "preferredPayment": "Método de pago preferido",
+    "items": "Items",
+    "noItems": "Sin items.",
+    "size": "Tamaño",
+    "payments": "Pagos",
+    "noPayments": "Sin pagos registrados.",
+    "total": "Total",
+    "paid": "Pagado",
+    "balance": "Saldo",
+    "activity": "Actividad",
+    "noActivity": "Sin actividad todavía.",
+    "autoRefresh": "Se actualiza automáticamente",
+    "orderStatuses": {
+      "PENDING_CONFIRMATION": "Pendiente de confirmación",
+      "OPEN": "Abierta",
+      "PAID": "Pagada",
+      "CLOSED": "Cerrada",
+      "DELIVERED": "Entregada",
+      "ERROR": "Error",
+      "CANCELLED": "Cancelada"
+    },
+    "kitchenStatuses": {
+      "QUEUED": "En cola",
+      "PREPARING": "En preparación",
+      "READY": "Lista"
+    },
+    "serviceAreas": {
+      "DINE_IN": "En mesa",
+      "PICKUP": "Para llevar",
+      "DELIVERY": "Domicilio"
+    },
+    "paymentMethods": {
+      "CASH": "Efectivo",
+      "TRANSFER": "Transferencia",
+      "CC": "Tarjeta"
+    },
+    "paymentStatuses": {
+      "PENDING": "Pendiente",
+      "AUTHORIZED": "Autorizado",
+      "CAPTURED": "Capturado",
+      "VOIDED": "Anulado",
+      "REFUNDED": "Reembolsado"
+    },
+    "events": {
+      "ORDER_CREATED": "Pedido creado",
+      "ORDER_STATUS_CHANGED": "Estado del pedido",
+      "KITCHEN_STATUS_CHANGED": "Cocina",
+      "PAYMENT_STATUS_CHANGED": "Pago"
+    },
+    "emptyCode": "Ingresa un código de seguimiento"
   }
 }

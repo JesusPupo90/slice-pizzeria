@@ -138,15 +138,21 @@ export const TRANSFER_METHODS = [
 ]
 
 export const CATEGORY_LABELS = {
-  CLASSIC: 'Clásica',
-  GOURMET: 'Gourmet',
-  VEGGIE: 'Veggie',
+  PIZZAS: 'Pizzas',
+  SIDES: 'Entradas',
+  DRINKS: 'Bebidas',
+  DESSERTS: 'Postres',
 }
 
 export const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
   value,
   label,
 }))
+
+export const LANGUAGE_OPTIONS = [
+  { value: 'es', label: 'Español (ES)' },
+  { value: 'en', label: 'English (EN)' },
+]
 
 export const EVENT_TYPE_LABELS = {
   ORDER_CREATED: 'Pedido creado',

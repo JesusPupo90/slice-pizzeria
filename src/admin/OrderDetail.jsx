@@ -43,6 +43,14 @@ async function fetchOrderBundle(orderId) {
   ])
 }
 
+function menuItemName(menuItem) {
+  return menuItem?.name_es || menuItem?.name_en || 'Item'
+}
+
+function orderItemSizeLabel(orderItem) {
+  return orderItem?.size_label_es || orderItem?.size_label_en || ''
+}
+
 export default function OrderDetail({ orderId, onClose, onChanged }) {
   const [order, setOrder] = useState(null)
   const [notes, setNotes] = useState([])
@@ -53,6 +61,7 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState('')
   const [itemId, setItemId] = useState('')
+  const [itemSizeId, setItemSizeId] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('CASH')
@@ -84,6 +93,9 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
       .then((bundle) => {
         if (cancelled) return
         applyBundle(bundle)
+        setPaymentMethod(
+          bundle[0].preferred_payment_method === 'TRANSFER' ? 'TRANSFER' : 'CASH',
+        )
         setLoading(false)
       })
       .catch((err) => {
@@ -118,16 +130,32 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
   const handleKitchen = (newStatus) =>
     run(`kitchen-${newStatus}`, () => api.updateKitchen(orderId, newStatus))
 
+  const handleSelectItem = (nextItemId) => {
+    setItemId(nextItemId)
+    const selected = catalog.find((item) => item.id === nextItemId)
+    const firstAvailable = (selected?.sizes || []).find((size) => size.is_available)
+    setItemSizeId(firstAvailable ? firstAvailable.id : '')
+  }
+
   const handleAddItem = async (event) => {
     event.preventDefault()
     if (!itemId) {
       setActionError('Selecciona un item del menú')
       return
     }
+    const selected = catalog.find((item) => item.id === itemId)
+    const hasSizes = (selected?.sizes || []).length > 0
+    if (hasSizes && !itemSizeId) {
+      setActionError('Selecciona un tamaño para el item')
+      return
+    }
     const qty = Math.max(1, Number(quantity) || 1)
-    const ok = await run('add-item', () => api.addOrderItem(orderId, { item_id: itemId, quantity: qty }))
+    const payload = { item_id: itemId, quantity: qty }
+    if (hasSizes) payload.item_size_id = itemSizeId
+    const ok = await run('add-item', () => api.addOrderItem(orderId, payload))
     if (ok) {
       setItemId('')
+      setItemSizeId('')
       setQuantity(1)
     }
   }
@@ -196,7 +224,14 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
   const editable = EDITABLE_ORDER_STATUSES.includes(order.order_status)
   const kitchenEditable = KITCHEN_EDITABLE_ORDER_STATUSES.includes(order.order_status)
   const kitchenNext = KITCHEN_NEXT[order.kitchen_status]
-  const availableItems = catalog.filter((item) => item.is_active && item.is_available)
+  const selectedItem = catalog.find((item) => item.id === itemId) || null
+  const selectedItemSizes = (selectedItem?.sizes || []).filter((size) => size.is_available)
+  const availableItems = catalog.filter(
+    (item) =>
+      item.is_active &&
+      item.is_available &&
+      ((item.sizes || []).length === 0 || (item.sizes || []).some((size) => size.is_available)),
+  )
   const balance = Number(order.balance_due)
   const canAddPayment = PAYMENT_ALLOWED_ORDER_STATUSES.includes(order.order_status)
   const actions = ORDER_ACTIONS[order.order_status] || []
@@ -284,9 +319,16 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
                 </p>
               )}
             </div>
-            <Badge className="bg-white/5 text-text-muted border-white/10">
-              {SERVICE_AREA_LABELS[order.service_area] || order.service_area}
-            </Badge>
+            <div className="flex flex-col items-end gap-1.5">
+              <Badge className="bg-white/5 text-text-muted border-white/10">
+                {SERVICE_AREA_LABELS[order.service_area] || order.service_area}
+              </Badge>
+              {order.preferred_payment_method && (
+                <Badge className="bg-white/5 text-text-muted border-white/10">
+                  Pago preferido: {PAYMENT_METHOD_LABELS[order.preferred_payment_method] || order.preferred_payment_method}
+                </Badge>
+              )}
+            </div>
           </div>
         </Card>
 
@@ -367,7 +409,10 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
                 <div key={orderItem.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-body text-sm text-text-light truncate">
-                      {orderItem.menu_item?.name || 'Item'}
+                      {menuItemName(orderItem.menu_item)}
+                      {orderItemSizeLabel(orderItem) ? (
+                        <span className="text-text-muted"> · {orderItemSizeLabel(orderItem)}</span>
+                      ) : null}
                     </p>
                     <p className="font-body text-xs text-text-muted">
                       {formatMoney(orderItem.unit_price)} c/u
@@ -422,18 +467,39 @@ export default function OrderDetail({ orderId, onClose, onChanged }) {
           {editable && (
             <form
               onSubmit={handleAddItem}
-              className="mt-4 pt-4 border-t border-white/10 grid sm:grid-cols-[1fr_110px_auto] gap-3 items-end"
+              className={`mt-4 pt-4 border-t border-white/10 grid gap-3 items-end ${
+                selectedItemSizes.length > 0
+                  ? 'sm:grid-cols-[1fr_190px_110px_auto]'
+                  : 'sm:grid-cols-[1fr_110px_auto]'
+              }`}
             >
-              <Select label="Agregar item" value={itemId} onChange={(event) => setItemId(event.target.value)}>
+              <Select
+                label="Agregar item"
+                value={itemId}
+                onChange={(event) => handleSelectItem(event.target.value)}
+              >
                 <option value="" className="bg-surface-charcoal">
                   Selecciona un item…
                 </option>
                 {availableItems.map((item) => (
                   <option key={item.id} value={item.id} className="bg-surface-charcoal">
-                    {item.name} · {formatMoney(item.price)}
+                    {menuItemName(item)} · {formatMoney(item.price)}
                   </option>
                 ))}
               </Select>
+              {selectedItemSizes.length > 0 && (
+                <Select
+                  label="Tamaño"
+                  value={itemSizeId}
+                  onChange={(event) => setItemSizeId(event.target.value)}
+                >
+                  {selectedItemSizes.map((size) => (
+                    <option key={size.id} value={size.id} className="bg-surface-charcoal">
+                      {size.label_es || size.label_en} · {formatMoney(size.price)}
+                    </option>
+                  ))}
+                </Select>
+              )}
               <Input
                 label="Cantidad"
                 type="number"

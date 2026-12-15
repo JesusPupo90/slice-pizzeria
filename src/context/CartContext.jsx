@@ -5,12 +5,11 @@ const CartContext = createContext(null)
 /** Exposes the dispatch function for state mutations. */
 const CartDispatchContext = createContext(null)
 
-/** Resolves the unit price for a cart item based on its product and size. */
-function getItemPrice(item) {
-  if (item.product.prices && item.size) {
-    return item.product.prices[item.size] ?? 0
-  }
-  return item.product.price ?? 0
+/** Resolves the unit price for a cart line (size variant price or base item price). */
+function getItemPrice(line) {
+  const raw = line.size ? line.size.price : line.product.price
+  const price = Number(raw)
+  return Number.isFinite(price) ? price : 0
 }
 
 /** Reducer handling all cart mutations: items, checkout flow, and toast state. */
@@ -18,24 +17,22 @@ function cartReducer(state, action) {
   switch (action.type) {
     case 'ADD_ITEM': {
       const { product, size } = action.payload
-      const key = size ? `${product.id}-${size}` : product.id
-      const existing = state.items.find((i) => {
-        const k = i.size ? `${i.product.id}-${i.size}` : i.product.id
-        return k === key
-      })
+      const sizeId = size?.id ?? ''
+      const key = `${product.id}-${sizeId}`
+      const existing = state.items.find((i) => `${i.product.id}-${i.size?.id ?? ''}` === key)
       if (existing) {
         return {
           ...state,
           items: state.items.map((i) =>
             i === existing ? { ...i, quantity: i.quantity + 1 } : i
           ),
-          lastAdded: { product, size },
+          lastAdded: { product, size: size ?? null },
         }
       }
       return {
         ...state,
-        items: [...state.items, { product, size, quantity: 1 }],
-        lastAdded: { product, size },
+        items: [...state.items, { product, size: size ?? null, quantity: 1 }],
+        lastAdded: { product, size: size ?? null },
       }
     }
 
@@ -55,34 +52,27 @@ function cartReducer(state, action) {
       return { ...state, items }
     }
 
-    case 'CHANGE_SIZE': {
-      const { index, size } = action.payload
-      const targetItem = state.items[index]
-      const targetKey = `${targetItem.product.id}-${size}`
-
-      const existingIndex = state.items.findIndex((item, idx) => {
-        if (idx === index) return false
-        const itemKey = item.size ? `${item.product.id}-${item.size}` : item.product.id
-        return itemKey === targetKey
-      })
-
-      if (existingIndex !== -1) {
-        const updatedItems = state.items
-          .map((item, idx) => {
-            if (idx === existingIndex) {
-              return { ...item, quantity: item.quantity + targetItem.quantity }
-            }
-            return item
-          })
-          .filter((_, idx) => idx !== index)
-
-        return { ...state, items: updatedItems }
+    case 'SYNC_MENU': {
+      const menuItems = action.payload || []
+      const byId = new Map(menuItems.map((item) => [item.id, item]))
+      const syncLine = (product, size) => {
+        const updated = byId.get(product.id)
+        if (!updated) return { product, size }
+        const updatedSize = size
+          ? (updated.sizes || []).find((candidate) => candidate.id === size.id) ?? size
+          : null
+        return { product: updated, size: updatedSize }
       }
-
-      const items = state.items.map((item, idx) =>
-        idx === index ? { ...item, size } : item
-      )
-      return { ...state, items }
+      return {
+        ...state,
+        items: state.items.map((line) => {
+          const synced = syncLine(line.product, line.size)
+          return { ...line, product: synced.product, size: synced.size }
+        }),
+        lastAdded: state.lastAdded
+          ? { ...state.lastAdded, ...syncLine(state.lastAdded.product, state.lastAdded.size) }
+          : null,
+      }
     }
 
     case 'CLEAR_CART':
