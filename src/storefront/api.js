@@ -55,6 +55,10 @@ function withLang(path, lang) {
   return `${path}${path.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}`
 }
 
+export function getDefaultMenu(lang) {
+  return request(withLang('/public/menu', lang))
+}
+
 export function getPublicMenu(slug, lang) {
   return request(withLang(`/public/${encodeURIComponent(slug)}/menu`, lang))
 }

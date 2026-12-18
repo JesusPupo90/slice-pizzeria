@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CartProvider, useCartDispatch } from '../context/CartContext'
-import { getPublicMenu } from './api'
+import { getDefaultMenu, getPublicMenu } from './api'
 import Navbar from '../components/layout/Navbar'
 import CartDrawer from '../components/cart/CartDrawer'
 import CheckoutModal from '../components/cart/CheckoutModal'
@@ -13,22 +13,23 @@ import LocationsSection from '../components/sections/LocationsSection'
 import Footer from '../components/layout/Footer'
 
 function StorefrontContent({ slug }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dispatch = useCartDispatch()
   const [menu, setMenu] = useState({ tenant: null, items: [] })
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [errorCode, setErrorCode] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
   const language = i18n.language?.split('-')[0] || 'es'
 
   useEffect(() => {
     let cancelled = false
-    getPublicMenu(slug, language)
+    const requestMenu = slug ? getPublicMenu(slug, language) : getDefaultMenu(language)
+    requestMenu
       .then((data) => {
         if (cancelled) return
         setMenu(data)
-        setError('')
+        setErrorCode('')
         setLoading(false)
         dispatch({ type: 'SYNC_MENU', payload: data.items })
 
@@ -40,7 +41,7 @@ function StorefrontContent({ slug }) {
       })
       .catch((err) => {
         if (cancelled) return
-        setError(err.message || 'No se pudo cargar el menú')
+        setErrorCode(err.status === 404 ? 'NOT_FOUND' : 'LOAD_ERROR')
         setLoading(false)
       })
     return () => {
@@ -71,20 +72,30 @@ function StorefrontContent({ slug }) {
 
   const retry = () => {
     setLoading(true)
+    setErrorCode('')
     setReloadKey((key) => key + 1)
   }
+
+  const errorMessage =
+    errorCode === 'NOT_FOUND'
+      ? t('menu.notFound')
+      : errorCode === 'LOAD_ERROR'
+        ? t('menu.loadError')
+        : ''
+
+  const activeSlug = menu.tenant?.slug || slug
 
   return (
     <>
       <Navbar />
       <main>
         <Hero />
-        <MenuSection items={menu.items} loading={loading} error={error} onRetry={retry} />
+        <MenuSection items={menu.items} loading={loading} error={errorMessage} onRetry={retry} />
         <ExperienceSection />
         <LocationsSection />
       </main>
       <CartDrawer />
-      <CheckoutModal slug={slug} />
+      <CheckoutModal slug={activeSlug} />
       <Footer />
       <Toast />
     </>

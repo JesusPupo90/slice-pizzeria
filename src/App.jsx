@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react'
 import AdminApp from './admin/AdminApp'
 import Storefront from './storefront/Storefront'
 import TrackerPage from './tracker/TrackerPage'
-import { config } from './config'
 
 function subscribeHash(callback) {
   window.addEventListener('hashchange', callback)
@@ -24,9 +23,9 @@ function parseRoute(hash) {
   if (hash.startsWith('#/r/')) {
     const rest = hash.slice('#/r/'.length)
     const slug = decodeURIComponent(rest.split('/')[0])
-    return { name: 'storefront', slug: slug || config.defaultTenantSlug }
+    return { name: 'storefront', slug: slug || null }
   }
-  return { name: 'storefront', slug: config.defaultTenantSlug }
+  return { name: 'storefront', slug: null }
 }
 
 function App() {
@@ -39,7 +38,7 @@ function App() {
   if (route.name === 'track') {
     return <TrackerPage code={route.code} />
   }
-  return <Storefront key={route.slug} slug={route.slug} />
+  return <Storefront key={route.slug || 'default'} slug={route.slug} />
 }
 
 export default App

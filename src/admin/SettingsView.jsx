@@ -8,7 +8,6 @@ export default function SettingsView({ account, onAccountUpdated }) {
   const [form, setForm] = useState({
     business_name: account.business_name || '',
     email: account.email || '',
-    slug: account.slug || '',
     default_language: account.default_language || 'es',
     fallback_language: account.fallback_language || 'es',
   })
@@ -22,14 +21,14 @@ export default function SettingsView({ account, onAccountUpdated }) {
     setSaved('')
   }
 
-  const publicHash = `#/r/${form.slug || account.slug}`
+  const publicHash = `#/r/${account.slug}`
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
     setSaved('')
-    if (!form.business_name.trim() || !form.email.trim() || !form.slug.trim()) {
-      setError('Completa nombre del negocio, email y slug')
+    if (!form.business_name.trim() || !form.email.trim()) {
+      setError('Completa nombre del negocio y email')
       return
     }
     setSaving(true)
@@ -37,7 +36,6 @@ export default function SettingsView({ account, onAccountUpdated }) {
       const updated = await api.updateMe({
         business_name: form.business_name.trim(),
         email: form.email.trim(),
-        slug: form.slug.trim().toLowerCase(),
         default_language: form.default_language,
         fallback_language: form.fallback_language,
       })
@@ -45,7 +43,6 @@ export default function SettingsView({ account, onAccountUpdated }) {
       setForm({
         business_name: updated.business_name,
         email: updated.email,
-        slug: updated.slug,
         default_language: updated.default_language,
         fallback_language: updated.fallback_language,
       })
@@ -73,7 +70,7 @@ export default function SettingsView({ account, onAccountUpdated }) {
       <div>
         <h1 className="font-heading text-4xl tracking-wide">Ajustes</h1>
         <p className="font-body text-sm text-text-muted mt-1">
-          Identidad pública del restaurante y configuración de idioma del contenido
+          Enlace público del restaurante y configuración de idioma del contenido
         </p>
       </div>
 
@@ -81,19 +78,15 @@ export default function SettingsView({ account, onAccountUpdated }) {
         <ErrorBanner message={error} />
 
         <Card className="p-5 space-y-4">
-          <SectionTitle hint="Define la URL pública del menú para este tenant">
-            Identidad pública
+          <SectionTitle hint="Compártelo en tus redes: tus clientes verán el menú sin iniciar sesión">
+            Enlace público de tu menú
           </SectionTitle>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Input
-              label="Slug público"
-              value={form.slug}
-              onChange={update('slug')}
-              placeholder="slice-pizzeria"
-              hint="Solo minúsculas, números y guiones"
-            />
-            <div className="flex items-end gap-2">
-              <Button variant="secondary" onClick={copyLink} className="flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <code className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-sm text-text-light break-all">
+              {publicHash}
+            </code>
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={copyLink}>
                 {copied ? (
                   <>
                     <Check size={15} /> Copiado
@@ -114,9 +107,6 @@ export default function SettingsView({ account, onAccountUpdated }) {
               </a>
             </div>
           </div>
-          <p className="font-body text-xs text-text-muted">
-            Vista previa: <span className="font-mono text-text-light">{publicHash}</span>
-          </p>
         </Card>
 
         <Card className="p-5 space-y-4">

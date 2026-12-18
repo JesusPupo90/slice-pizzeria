@@ -29,7 +29,9 @@
     "selectSize": "Select a size",
     "loading": "Loading menu…",
     "retry": "Retry",
-    "emptyCategory": "No products available in this category."
+    "emptyCategory": "No products available in this category.",
+    "notFound": "This menu is not available right now.",
+    "loadError": "We couldn't load the menu. Please try again."
   },
   "cart": {
     "title": "Your Cart",

@@ -29,7 +29,9 @@
     "selectSize": "Selecciona un tamaño",
     "loading": "Cargando menú…",
     "retry": "Reintentar",
-    "emptyCategory": "No hay productos disponibles en esta categoría."
+    "emptyCategory": "No hay productos disponibles en esta categoría.",
+    "notFound": "Este menú no está disponible por ahora.",
+    "loadError": "No pudimos cargar el menú. Intenta de nuevo."
   },
   "cart": {
     "title": "Tu Carrito",
